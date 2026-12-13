@@ -1,0 +1,48 @@
+// prisma/schema.prisma
+
+generator client {
+  provider = "prisma-client"
+  output   = "../lib/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Status {
+  TODO
+  DOING
+  REVIEW
+  DONE
+}
+
+model Project {
+  id    String @id @default(cuid())
+  name  String @unique
+  color String
+  tasks Task[]
+}
+
+model Member {
+  id       String @id @default(cuid())
+  name     String
+  initials String @unique
+  tasks    Task[]
+}
+
+model Task {
+  id          String    @id @default(cuid())
+  code        String    @unique
+  title       String
+  status      Status    @default(TODO)
+  dueAt       DateTime?
+  completedAt DateTime?
+  createdAt   DateTime  @default(now())
+  projectId   String
+  project     Project   @relation(fields: [projectId], references: [id])
+  assigneeId  String?
+  assignee    Member?   @relation(fields: [assigneeId], references: [id])
+
+  @@index([projectId])
+  @@index([status])
+}
